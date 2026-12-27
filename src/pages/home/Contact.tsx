@@ -1,7 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { AnimatePresence, m, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useRef, useState, type FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
+import { Magnetic } from '../../components/Motion';
 import { SectionHead } from '../../components/SectionHead';
 import { PROFILE } from '../../data/profile';
+import { EASE, SPRING_BOUNCY, VIEWPORT, slideLeftVariants, staggerVariants } from '../../lib/motion';
 import { copyEmail } from '../../lib/ui';
 
 const TOPICS = [
@@ -32,6 +35,16 @@ export function Contact() {
     const [topic, setTopic] = useState<Topic>('full-time');
     const [message, setMessage] = useState('');
     const [sent, setSent] = useState(false);
+    const formRef = useRef<HTMLFormElement>(null);
+    const reducedMotion = useReducedMotion();
+
+    const { scrollYProgress } = useScroll({
+        target: formRef,
+        offset: ['start end', 'center center'],
+    });
+    const formRotateX = useTransform(scrollYProgress, [0, 1], [11, 0]);
+    const formScale = useTransform(scrollYProgress, [0, 1], [0.94, 1]);
+    const formY = useTransform(scrollYProgress, [0, 1], [48, 0]);
 
     const topicLabel = TOPICS.find((item) => item.id === topic)?.label ?? '';
 
@@ -56,38 +69,60 @@ export function Contact() {
             />
 
             <div className="contact">
-                <div className="contact__intro">
-                    <p className="contact__lede">
+                <m.div
+                    className="contact__intro"
+                    variants={staggerVariants(0.1)}
+                    initial="hidden"
+                    whileInView="show"
+                    viewport={VIEWPORT}
+                >
+                    <m.p className="contact__lede" variants={slideLeftVariants}>
                         Hiring for a full stack role, or have a product that needs building end to end? Send a request — I
                         usually reply within 24–48 hours.
-                    </p>
+                    </m.p>
 
-                    <ul className="contact__channels">
-                        <li>
+                    <m.ul className="contact__channels" variants={staggerVariants(0.08, 0.1)}>
+                        <m.li variants={slideLeftVariants}>
                             <span className="mini-title">Email</span>
                             <span className="contact__row">
                                 <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
-                                <button type="button" className="icon-button icon-button--sm" onClick={copyEmail} aria-label="Copy email address">
+                                <m.button
+                                    type="button"
+                                    className="icon-button icon-button--sm"
+                                    onClick={copyEmail}
+                                    aria-label="Copy email address"
+                                    whileTap={{ scale: 0.88 }}
+                                >
                                     <Icon name="copy" size={16} />
-                                </button>
+                                </m.button>
                             </span>
-                        </li>
-                        <li>
+                        </m.li>
+                        <m.li variants={slideLeftVariants}>
                             <span className="mini-title">LinkedIn</span>
                             <a href={PROFILE.linkedin} target="_blank" rel="noreferrer">
                                 in/rahul-kbharti <Icon name="arrowUpRight" size={14} />
                             </a>
-                        </li>
-                        <li>
+                        </m.li>
+                        <m.li variants={slideLeftVariants}>
                             <span className="mini-title">GitHub</span>
                             <a href={PROFILE.github} target="_blank" rel="noreferrer">
                                 @rahulkbharti <Icon name="arrowUpRight" size={14} />
                             </a>
-                        </li>
-                    </ul>
-                </div>
+                        </m.li>
+                    </m.ul>
+                </m.div>
 
-                <form className="request" onSubmit={onSubmit}>
+                <m.form
+                    ref={formRef}
+                    className="request"
+                    onSubmit={onSubmit}
+                    style={{
+                        rotateX: reducedMotion ? 0 : formRotateX,
+                        scale: reducedMotion ? 1 : formScale,
+                        y: reducedMotion ? 0 : formY,
+                        transformPerspective: 1100,
+                    }}
+                >
                     <div className="request__bar">
                         <span className="request__method">POST</span>
                         <span className="request__path mono">/v1/hire/rahul</span>
@@ -116,12 +151,25 @@ export function Contact() {
                             <fieldset className="field">
                                 <legend>What’s this about?</legend>
                                 <div className="topic-group">
-                                    {TOPICS.map((item) => (
-                                        <label key={item.id} className="topic">
-                                            <input type="radio" name="topic" value={item.id} checked={topic === item.id} onChange={() => setTopic(item.id)} />
-                                            <span>{item.label}</span>
-                                        </label>
-                                    ))}
+                                    {TOPICS.map((item) => {
+                                        const selected = topic === item.id;
+                                        return (
+                                            <label key={item.id} className={`topic${selected ? ' is-selected' : ''}`}>
+                                                <input type="radio" name="topic" value={item.id} checked={selected} onChange={() => setTopic(item.id)} />
+                                                <span className="topic__control">
+                                                    {selected && (
+                                                        <m.span
+                                                            layoutId="contact-topic-pill"
+                                                            className="topic__pill"
+                                                            transition={SPRING_BOUNCY}
+                                                            aria-hidden="true"
+                                                        />
+                                                    )}
+                                                    <span className="topic__label">{item.label}</span>
+                                                </span>
+                                            </label>
+                                        );
+                                    })}
                                 </div>
                             </fieldset>
 
@@ -153,21 +201,33 @@ export function Contact() {
 
                     <div className="request__foot">
                         <span className="mono request__header">Content-Type: application/json</span>
-                        <button type="submit" className="btn btn--primary">
-                            Send request <Icon name="arrowRight" />
-                        </button>
+                        <Magnetic>
+                            <button type="submit" className="btn btn--primary">
+                                Send request <Icon name="arrowRight" />
+                            </button>
+                        </Magnetic>
                     </div>
 
-                    {sent && (
-                        <p className="request__response" role="status">
-                            <span className="request__status mono">202 Accepted</span>
-                            Your email app should open with the message filled in. Nothing happened?{' '}
-                            <button type="button" className="link-button" onClick={copyEmail}>
-                                Copy my email instead
-                            </button>
-                        </p>
-                    )}
-                </form>
+                    <AnimatePresence initial={false}>
+                        {sent && (
+                            <m.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
+                                transition={{ duration: 0.28, ease: EASE }}
+                                style={{ overflow: 'hidden' }}
+                            >
+                                <p className="request__response" role="status">
+                                    <span className="request__status mono">202 Accepted</span>
+                                    Your email app should open with the message filled in. Nothing happened?{' '}
+                                    <button type="button" className="link-button" onClick={copyEmail}>
+                                        Copy my email instead
+                                    </button>
+                                </p>
+                            </m.div>
+                        )}
+                    </AnimatePresence>
+                </m.form>
             </div>
         </section>
     );

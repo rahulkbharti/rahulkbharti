@@ -1,4 +1,7 @@
+import { m } from 'framer-motion';
 import { Icon } from '../../components/Icon';
+import { Reveal, TiltCard } from '../../components/Motion';
+import { EASE, VIEWPORT, riseVariants, staggerVariants } from '../../lib/motion';
 import { CURRENTLY, EDUCATION, PROFILE } from '../../data/profile';
 import { LAYERS } from '../../data/layers';
 import { layerVar, useTitle } from '../../lib/ui';
@@ -23,17 +26,30 @@ const PRINCIPLES = [
     },
 ];
 
+const listStagger = staggerVariants(0.06);
+
 export default function About() {
     useTitle('About');
 
     return (
         <div className="container page about">
-            <aside className="about__card">
+            <m.aside
+                className="about__card"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: EASE }}
+            >
                 <div className="about__avatar" aria-hidden="true">
                     <span>RB</span>
-                    <i style={layerVar('ui')} />
-                    <i style={layerVar('api')} />
-                    <i style={layerVar('data')} />
+                    {(['ui', 'api', 'data'] as const).map((id, index) => (
+                        <m.i
+                            key={id}
+                            style={{ ...layerVar(id), transformOrigin: 'left center' }}
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: 1 }}
+                            transition={{ duration: 0.5, delay: 0.25 + index * 0.08, ease: EASE }}
+                        />
+                    ))}
                 </div>
                 <h1>{PROFILE.name}</h1>
                 <p>
@@ -55,70 +71,96 @@ export default function About() {
                         <Icon name="mail" />
                     </a>
                 </div>
-            </aside>
+            </m.aside>
 
             <div className="about__main">
-                <p className="about__lede">
+                <m.p
+                    className="about__lede"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.65, delay: 0.05, ease: EASE }}
+                >
                     I like owning a feature from the first sketch to the production dashboard — and{' '}
                     <span className="serif">every layer in between.</span>
-                </p>
+                </m.p>
 
-                <div className="prose-plain">
-                    <p>
+                <m.div
+                    className="prose-plain"
+                    variants={staggerVariants(0.08, 0.14)}
+                    initial="hidden"
+                    animate="show"
+                >
+                    <m.p variants={riseVariants}>
                         I started on the backend — databases, APIs, data pipelines — and grew outward until I could own
                         whole products. I built <a href={PROFILE.libspace}>LibSpace</a>, a multi-tenant library ERP, on my
                         own and took it to paying institutions. Shipping real software taught me as much about product–market
                         fit, cloud costs and operational efficiency as it did about code.
-                    </p>
-                    <p>
+                    </m.p>
+                    <m.p variants={riseVariants}>
                         Today I’m a {PROFILE.role.toLowerCase()} at {PROFILE.company}, where I joined as an intern and was
                         moved to full-time within three months. Outside work I go deep on realtime video, WebRTC and AI
                         agents — usually by building a small project around whatever I’m trying to understand.
-                    </p>
-                </div>
+                    </m.p>
+                </m.div>
 
                 <section className="about__section">
-                    <h2>How I work</h2>
-                    <ol className="principles">
+                    <Reveal y={14}>
+                        <h2>How I work</h2>
+                    </Reveal>
+                    <m.ol className="principles" variants={listStagger} initial="hidden" whileInView="show" viewport={VIEWPORT}>
                         {PRINCIPLES.map((principle, index) => (
-                            <li key={principle.title}>
-                                <span className="mono">{String(index + 1).padStart(2, '0')}</span>
-                                <h3>{principle.title}</h3>
-                                <p>{principle.text}</p>
-                            </li>
+                            <m.li key={principle.title} variants={riseVariants}>
+                                <TiltCard
+                                    intensity={6}
+                                    glowColor={`var(--l-${(['ui', 'api', 'data', 'ai'] as const)[index % 4]})`}
+                                    className="principle-card"
+                                >
+                                    <span className="mono">{String(index + 1).padStart(2, '0')}</span>
+                                    <h3>{principle.title}</h3>
+                                    <p>{principle.text}</p>
+                                </TiltCard>
+                            </m.li>
                         ))}
-                    </ol>
+                    </m.ol>
                 </section>
 
                 <section className="about__section">
-                    <h2>Right now I’m exploring</h2>
-                    <ul className="now-list">
+                    <Reveal y={14}>
+                        <h2>Right now I’m exploring</h2>
+                    </Reveal>
+                    <m.ul className="now-list" variants={listStagger} initial="hidden" whileInView="show" viewport={VIEWPORT}>
                         {CURRENTLY.map((item) => (
-                            <li key={item}>{item}</li>
+                            <m.li key={item} variants={riseVariants}>
+                                {item}
+                            </m.li>
                         ))}
-                    </ul>
+                    </m.ul>
                 </section>
 
                 <section className="about__section">
-                    <h2>Toolbox, by layer</h2>
-                    <dl className="toolbox">
+                    <Reveal y={14}>
+                        <h2>Toolbox, by layer</h2>
+                    </Reveal>
+                    <m.dl className="toolbox" variants={listStagger} initial="hidden" whileInView="show" viewport={VIEWPORT}>
                         {LAYERS.map((layer) => (
-                            <div key={layer.id} style={layerVar(layer.id)}>
+                            <m.div key={layer.id} style={layerVar(layer.id)} variants={riseVariants}>
                                 <dt>
                                     <i className="dot" />
                                     {layer.name}
                                 </dt>
                                 <dd>{layer.tools.join(', ')}</dd>
-                            </div>
+                            </m.div>
                         ))}
-                    </dl>
+                    </m.dl>
                 </section>
 
                 <section className="about__section">
-                    <h2>Education</h2>
-                    <ol className="education">
+                    <Reveal y={14}>
+                        <h2>Education</h2>
+                    </Reveal>
+                    <m.ol className="education" variants={listStagger} initial="hidden" whileInView="show" viewport={VIEWPORT}>
                         {EDUCATION.map((item) => (
-                            <li key={item.school}>
+                            <m.li key={item.school} variants={riseVariants}>
                                 <span className="mono">{item.period}</span>
                                 <div>
                                     <h3>{item.program}</h3>
@@ -127,9 +169,9 @@ export default function About() {
                                         {item.note && <span className="chip">{item.note}</span>}
                                     </p>
                                 </div>
-                            </li>
+                            </m.li>
                         ))}
-                    </ol>
+                    </m.ol>
                 </section>
             </div>
         </div>

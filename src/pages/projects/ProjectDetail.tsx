@@ -1,7 +1,10 @@
+import { m } from 'framer-motion';
 import { Link, useParams } from 'react-router-dom';
 import { BrowserFrame } from '../../components/BrowserFrame';
 import { Coverage } from '../../components/Coverage';
 import { Icon } from '../../components/Icon';
+import { ClipReveal, Reveal, TiltCard } from '../../components/Motion';
+import { EASE, VIEWPORT, popVariants, riseVariants, staggerVariants } from '../../lib/motion';
 import { getProject, PROJECTS } from '../../data/projects';
 import { useTitle } from '../../lib/ui';
 import NotFound from '../NotFound';
@@ -22,18 +25,24 @@ export default function ProjectDetail() {
 
     return (
         <article className="container page case">
-            <Link to="/projects" className="back-link">
-                <Icon name="arrowLeft" size={16} /> All projects
-            </Link>
+            <m.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, ease: EASE }}>
+                <Link to="/projects" className="back-link">
+                    <Icon name="arrowLeft" size={16} /> All projects
+                </Link>
+            </m.div>
 
-            <header className="case__head">
-                <p className="eyebrow">
+            <m.header className="case__head" variants={staggerVariants(0.07)} initial="hidden" animate="show">
+                <m.p className="eyebrow" variants={riseVariants}>
                     <span className="eyebrow__index">{String(index + 1).padStart(2, '0')}</span>
                     {project.kind}
-                </p>
-                <h1 className="case__title mono">{project.title}</h1>
-                <p className="page-head__lede">{project.overview}</p>
-                <div className="case__actions">
+                </m.p>
+                <m.h1 className="case__title mono" variants={riseVariants}>
+                    {project.title}
+                </m.h1>
+                <m.p className="page-head__lede" variants={riseVariants}>
+                    {project.overview}
+                </m.p>
+                <m.div className="case__actions" variants={riseVariants}>
                     {project.liveUrl && (
                         <a href={project.liveUrl} target="_blank" rel="noreferrer" className="btn btn--primary">
                             Live site <Icon name="arrowUpRight" />
@@ -44,22 +53,24 @@ export default function ProjectDetail() {
                             <Icon name="github" /> Source
                         </a>
                     )}
-                </div>
-            </header>
+                </m.div>
+            </m.header>
 
             {project.images && project.images.length > 0 && (
-                <div className="case__gallery">
-                    <BrowserFrame key={project.slug} images={project.images} alt={project.title} url={project.liveUrl} large />
-                </div>
+                <ClipReveal className="case__gallery" delay={0.12}>
+                    <TiltCard intensity={3} glowColor={`var(--l-${project.layers[0] ?? 'ui'})`} className="product__tilt">
+                        <BrowserFrame key={project.slug} images={project.images} alt={project.title} url={project.liveUrl} large />
+                    </TiltCard>
+                </ClipReveal>
             )}
 
             <div className="case__grid">
                 <aside className="case__aside">
-                    <div>
+                    <Reveal y={16}>
                         <p className="mini-title">Layers</p>
                         <Coverage layers={project.layers} labeled />
-                    </div>
-                    <div>
+                    </Reveal>
+                    <Reveal y={16} delay={0.06}>
                         <p className="mini-title">Stack</p>
                         <ul className="chips">
                             {project.stack.map((tech) => (
@@ -68,60 +79,76 @@ export default function ProjectDetail() {
                                 </li>
                             ))}
                         </ul>
-                    </div>
+                    </Reveal>
                     {paired && (
-                        <div>
+                        <Reveal y={16} delay={0.12}>
                             <p className="mini-title">The other half</p>
                             <Link to={`/projects/${paired.slug}`} className="paired">
                                 <span className="mono">{paired.title}</span>
                                 <span>{paired.kind}</span>
                                 <Icon name="arrowRight" size={16} />
                             </Link>
-                        </div>
+                        </Reveal>
                     )}
                 </aside>
 
                 <div className="case__story">
+                    <Reveal y={18}>
+                        <section>
+                            <h2>The problem</h2>
+                            <p>{project.problem}</p>
+                        </section>
+                    </Reveal>
+                    <Reveal y={18} delay={0.04}>
+                        <section>
+                            <h2>The solution</h2>
+                            <p>{project.solution}</p>
+                        </section>
+                    </Reveal>
                     <section>
-                        <h2>The problem</h2>
-                        <p>{project.problem}</p>
-                    </section>
-                    <section>
-                        <h2>The solution</h2>
-                        <p>{project.solution}</p>
-                    </section>
-                    <section>
-                        <h2>Architecture</h2>
-                        <ol className="flow">
+                        <Reveal y={14}>
+                            <h2>Architecture</h2>
+                        </Reveal>
+                        <m.ol
+                            className="flow"
+                            variants={staggerVariants(0.1, 0.08)}
+                            initial="hidden"
+                            whileInView="show"
+                            viewport={VIEWPORT}
+                        >
                             {steps.map((step, i) => (
-                                <li key={`${step}-${i}`}>
+                                <m.li key={`${step}-${i}`} variants={popVariants}>
                                     <span className="flow__num mono">{i + 1}</span>
                                     {step}
-                                </li>
+                                </m.li>
                             ))}
-                        </ol>
+                        </m.ol>
                     </section>
-                    <section>
-                        <h2>What I learned</h2>
-                        <p>{project.learnings}</p>
-                    </section>
+                    <Reveal y={18}>
+                        <section>
+                            <h2>What I learned</h2>
+                            <p>{project.learnings}</p>
+                        </section>
+                    </Reveal>
                 </div>
             </div>
 
-            <nav className="pager" aria-label="More projects">
-                <Link to={`/projects/${prev.slug}`} className="pager__link">
-                    <span className="mini-title">
-                        <Icon name="arrowLeft" size={14} /> Previous
-                    </span>
-                    <span className="mono">{prev.title}</span>
-                </Link>
-                <Link to={`/projects/${next.slug}`} className="pager__link pager__link--next">
-                    <span className="mini-title">
-                        Next <Icon name="arrowRight" size={14} />
-                    </span>
-                    <span className="mono">{next.title}</span>
-                </Link>
-            </nav>
+            <Reveal y={16}>
+                <nav className="pager" aria-label="More projects">
+                    <Link to={`/projects/${prev.slug}`} className="pager__link">
+                        <span className="mini-title">
+                            <Icon name="arrowLeft" size={14} /> Previous
+                        </span>
+                        <span className="mono">{prev.title}</span>
+                    </Link>
+                    <Link to={`/projects/${next.slug}`} className="pager__link pager__link--next">
+                        <span className="mini-title">
+                            Next <Icon name="arrowRight" size={14} />
+                        </span>
+                        <span className="mono">{next.title}</span>
+                    </Link>
+                </nav>
+            </Reveal>
         </article>
     );
 }

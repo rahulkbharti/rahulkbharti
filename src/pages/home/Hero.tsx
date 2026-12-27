@@ -1,17 +1,8 @@
-import {
-    LazyMotion,
-    MotionConfig,
-    domAnimation,
-    m,
-    useMotionValue,
-    useReducedMotion,
-    useScroll,
-    useTransform,
-    type Variants,
-} from 'framer-motion';
+import { m, useMotionValue, useReducedMotion, useScroll, useTransform, type Variants } from 'framer-motion';
 import { Fragment, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
+import { Magnetic } from '../../components/Motion';
 import type { LayerId } from '../../data/layers';
 import { PROFILE } from '../../data/profile';
 import { PROJECTS } from '../../data/projects';
@@ -65,9 +56,7 @@ export function Hero({ onPickLayer }: { onPickLayer: (id: LayerId) => void }) {
     const backdropOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.1]);
 
     return (
-        <LazyMotion features={domAnimation} strict>
-            <MotionConfig reducedMotion="user">
-                <section ref={sectionRef} className="hero" aria-labelledby="hero-title">
+        <section ref={sectionRef} className="hero" aria-labelledby="hero-title">
                     <m.div className="hero__backdrop" style={{ opacity: wide ? backdropOpacity : 1 }} aria-hidden="true">
                         <SystemCanvas
                             stageRef={stageRef}
@@ -117,12 +106,16 @@ export function Hero({ onPickLayer }: { onPickLayer: (id: LayerId) => void }) {
                                 </m.p>
 
                                 <m.div className="hero__ctas" variants={rise}>
-                                    <Link to="/#work" className="btn btn--primary hero__cta">
-                                        See the work <Icon name="arrowRight" />
-                                    </Link>
-                                    <a href={PROFILE.resume} target="_blank" rel="noreferrer" className="btn">
-                                        <Icon name="download" /> Résumé
-                                    </a>
+                                    <Magnetic>
+                                        <Link to="/#work" className="btn btn--primary hero__cta">
+                                            See the work <Icon name="arrowRight" />
+                                        </Link>
+                                    </Magnetic>
+                                    <Magnetic strength={0.2}>
+                                        <a href={PROFILE.resume} target="_blank" rel="noreferrer" className="btn">
+                                            <Icon name="download" /> Résumé
+                                        </a>
+                                    </Magnetic>
                                 </m.div>
 
                                 <m.dl className="hero__facts" variants={reveal}>
@@ -163,7 +156,5 @@ export function Hero({ onPickLayer }: { onPickLayer: (id: LayerId) => void }) {
                         </div>
                     </div>
                 </section>
-            </MotionConfig>
-        </LazyMotion>
     );
 }

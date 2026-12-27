@@ -1,4 +1,6 @@
-import { useState, type SyntheticEvent } from 'react';
+import { AnimatePresence, m } from 'framer-motion';
+import { useId, useState, type SyntheticEvent } from 'react';
+import { EASE, SPRING_SNAPPY } from '../lib/motion';
 
 interface BrowserFrameProps {
     images: string[];
@@ -25,6 +27,7 @@ const fitImage = (event: SyntheticEvent<HTMLImageElement>) => {
 
 export function BrowserFrame({ images, alt, url, large = false }: BrowserFrameProps) {
     const [index, setIndex] = useState(0);
+    const uid = useId();
     const current = images[index] ?? images[0];
 
     return (
@@ -38,20 +41,44 @@ export function BrowserFrame({ images, alt, url, large = false }: BrowserFramePr
                 <span className="browser__url">{hostOf(url)}</span>
             </div>
             <div className="browser__view">
-                <img key={current} src={current} alt={`${alt} — screenshot ${index + 1} of ${images.length}`} loading="lazy" onLoad={fitImage} />
+                <AnimatePresence mode="wait" initial={false}>
+                    <m.img
+                        key={current}
+                        src={current}
+                        alt={`${alt} — screenshot ${index + 1} of ${images.length}`}
+                        loading="lazy"
+                        onLoad={fitImage}
+                        initial={{ opacity: 0, scale: 1.015 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.99 }}
+                        transition={{ duration: 0.28, ease: EASE }}
+                    />
+                </AnimatePresence>
             </div>
             {images.length > 1 && (
                 <div className="browser__shots" role="group" aria-label="Screenshots">
-                    {images.map((image, i) => (
-                        <button
-                            key={image}
-                            type="button"
-                            className={i === index ? 'is-active' : undefined}
-                            aria-label={`Show screenshot ${i + 1}`}
-                            aria-pressed={i === index}
-                            onClick={() => setIndex(i)}
-                        />
-                    ))}
+                    {images.map((image, i) => {
+                        const active = i === index;
+                        return (
+                            <button
+                                key={image}
+                                type="button"
+                                className={active ? 'is-active' : undefined}
+                                aria-label={`Show screenshot ${i + 1}`}
+                                aria-pressed={active}
+                                onClick={() => setIndex(i)}
+                            >
+                                {active && (
+                                    <m.span
+                                        layoutId={`browser-shot-${uid}`}
+                                        className="browser__shot-pill"
+                                        transition={SPRING_SNAPPY}
+                                        aria-hidden="true"
+                                    />
+                                )}
+                            </button>
+                        );
+                    })}
                 </div>
             )}
         </div>

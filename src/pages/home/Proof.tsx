@@ -1,15 +1,29 @@
+import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useRef, type ReactNode } from 'react';
+import { CountUp, TiltCard } from '../../components/Motion';
 import { SectionHead } from '../../components/SectionHead';
 import { ACHIEVEMENTS, TESTIMONIALS } from '../../data/profile';
 import { PROJECTS } from '../../data/projects';
+import { VIEWPORT, popVariants, riseVariants, slideLeftVariants, staggerVariants } from '../../lib/motion';
 
-const STATS = [
-    { value: '1,961', label: 'Global rank in TCS CodeVita S12 — top 0.5% of 537k+' },
+const STATS: { value: ReactNode; label: string }[] = [
+    { value: <CountUp to={1961} duration={1.6} />, label: 'Global rank in TCS CodeVita S12 — top 0.5% of 537k+' },
     { value: '0 → paid', label: 'LibSpace, from empty repo to paying institutions' },
-    { value: '3 mo', label: 'From intern to full-time engineer at Nexteir' },
-    { value: String(PROJECTS.length), label: 'Projects documented, across all six layers' },
+    { value: <CountUp to={3} suffix=" mo" duration={0.9} />, label: 'From intern to full-time engineer at Nexteir' },
+    { value: <CountUp to={PROJECTS.length} duration={1.1} />, label: 'Projects documented, across all six layers' },
 ];
 
+const listStagger = staggerVariants(0.09);
+
 export function Proof() {
+    const gridRef = useRef<HTMLDivElement>(null);
+    const reducedMotion = useReducedMotion();
+    const { scrollYProgress } = useScroll({
+        target: gridRef,
+        offset: ['start end', 'end start'],
+    });
+    const quotesY = useTransform(scrollYProgress, [0, 1], [36, -36]);
+
     return (
         <section id="proof" className="section proof">
             <div className="container">
@@ -23,39 +37,66 @@ export function Proof() {
                     }
                 />
 
-                <dl className="stats">
+                <m.dl
+                    className="stats"
+                    variants={listStagger}
+                    initial="hidden"
+                    whileInView="show"
+                    viewport={VIEWPORT}
+                >
                     {STATS.map((stat) => (
-                        <div key={stat.label} className="stat">
+                        <m.div key={stat.label} className="stat" variants={riseVariants}>
                             <dt>{stat.label}</dt>
                             <dd>{stat.value}</dd>
-                        </div>
+                        </m.div>
                     ))}
-                </dl>
+                </m.dl>
 
-                <div className="proof__grid">
-                    <ol className="achievements">
+                <div ref={gridRef} className="proof__grid">
+                    <m.ol
+                        className="achievements"
+                        variants={listStagger}
+                        initial="hidden"
+                        whileInView="show"
+                        viewport={VIEWPORT}
+                    >
                         {ACHIEVEMENTS.map((item, index) => (
-                            <li key={item.title}>
-                                <span className="achievements__index mono">{String(index + 1).padStart(2, '0')}</span>
+                            <m.li key={item.title} variants={slideLeftVariants}>
+                                <m.span className="achievements__index mono" variants={popVariants}>
+                                    {String(index + 1).padStart(2, '0')}
+                                </m.span>
                                 <div>
                                     <h3>{item.title}</h3>
                                     <p>{item.detail}</p>
                                 </div>
-                            </li>
+                            </m.li>
                         ))}
-                    </ol>
+                    </m.ol>
 
-                    <div className="quotes">
-                        {TESTIMONIALS.map((item) => (
-                            <figure key={item.name} className="quote">
-                                <blockquote>“{item.quote}”</blockquote>
-                                <figcaption>
-                                    <strong>{item.name}</strong>
-                                    <span>{item.org}</span>
-                                </figcaption>
-                            </figure>
+                    <m.div
+                        className="quotes"
+                        style={{ y: reducedMotion ? 0 : quotesY }}
+                        variants={staggerVariants(0.14, 0.1)}
+                        initial="hidden"
+                        whileInView="show"
+                        viewport={VIEWPORT}
+                    >
+                        {TESTIMONIALS.map((item, index) => (
+                            <m.div key={item.name} variants={riseVariants}>
+                                <TiltCard
+                                    intensity={5}
+                                    glowColor={index % 2 === 0 ? 'var(--l-data)' : 'var(--l-ui)'}
+                                    className="quote"
+                                >
+                                    <blockquote>“{item.quote}”</blockquote>
+                                    <figcaption>
+                                        <strong>{item.name}</strong>
+                                        <span>{item.org}</span>
+                                    </figcaption>
+                                </TiltCard>
+                            </m.div>
                         ))}
-                    </div>
+                    </m.div>
                 </div>
             </div>
         </section>

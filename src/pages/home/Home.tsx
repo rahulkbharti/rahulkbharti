@@ -5,6 +5,7 @@ import { Contact } from './Contact';
 import { Experience } from './Experience';
 import { FeaturedWork } from './FeaturedWork';
 import { Hero } from './Hero';
+import { LayerMarquee } from './LayerMarquee';
 import { Proof } from './Proof';
 import { Services } from './Services';
 import { StackExplorer } from './StackExplorer';
@@ -24,6 +25,7 @@ export default function Home() {
     return (
         <>
             <Hero onPickLayer={pickLayer} />
+            <LayerMarquee />
             <FeaturedWork />
             <StackExplorer active={layer} onChange={setLayer} />
             <Experience />

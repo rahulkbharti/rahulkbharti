@@ -1,3 +1,4 @@
+import { LazyMotion, MotionConfig, domMax } from 'framer-motion';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './layout/Layout';
 import About from './pages/about/About';
@@ -24,21 +25,25 @@ const LEGACY_ROUTES: Record<string, string> = {
 
 export default function App() {
     return (
-        <BrowserRouter basename="/rahulkbharti">
-            <Routes>
-                <Route element={<Layout />}>
-                    <Route index element={<Home />} />
-                    <Route path="projects" element={<ProjectsPage />} />
-                    <Route path="projects/:slug" element={<ProjectDetail />} />
-                    <Route path="about" element={<About />} />
-                    <Route path="blog" element={<BlogList />} />
-                    <Route path="blog/:slug" element={<BlogPost />} />
-                    {Object.entries(LEGACY_ROUTES).map(([path, to]) => (
-                        <Route key={path} path={path} element={<Navigate to={to} replace />} />
-                    ))}
-                    <Route path="*" element={<NotFound />} />
-                </Route>
-            </Routes>
-        </BrowserRouter>
+        <LazyMotion features={domMax} strict>
+            <MotionConfig reducedMotion="user">
+                <BrowserRouter basename="/rahulkbharti">
+                    <Routes>
+                        <Route element={<Layout />}>
+                            <Route index element={<Home />} />
+                            <Route path="projects" element={<ProjectsPage />} />
+                            <Route path="projects/:slug" element={<ProjectDetail />} />
+                            <Route path="about" element={<About />} />
+                            <Route path="blog" element={<BlogList />} />
+                            <Route path="blog/:slug" element={<BlogPost />} />
+                            {Object.entries(LEGACY_ROUTES).map(([path, to]) => (
+                                <Route key={path} path={path} element={<Navigate to={to} replace />} />
+                            ))}
+                            <Route path="*" element={<NotFound />} />
+                        </Route>
+                    </Routes>
+                </BrowserRouter>
+            </MotionConfig>
+        </LazyMotion>
     );
 }

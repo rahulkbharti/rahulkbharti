@@ -1,6 +1,10 @@
+import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import { Magnetic } from '../components/Motion';
 import { PROFILE } from '../data/profile';
+import { EASE, VIEWPORT, riseVariants, staggerVariants } from '../lib/motion';
 import { isMac, openPalette } from '../lib/ui';
 
 const SITE_LINKS = [
@@ -12,21 +16,48 @@ const SITE_LINKS = [
     { to: '/#contact', label: 'Contact' },
 ];
 
+const gridVariants = staggerVariants(0.1, 0.08);
+
 export function Footer() {
+    const footerRef = useRef<HTMLElement>(null);
+    const reducedMotion = useReducedMotion();
+    const { scrollYProgress } = useScroll({
+        target: footerRef,
+        offset: ['start end', 'end end'],
+    });
+    const markY = useTransform(scrollYProgress, [0, 0.85], [56, 0]);
+    const markScale = useTransform(scrollYProgress, [0, 0.85], [0.9, 1]);
+    const markOpacity = useTransform(scrollYProgress, [0, 0.6], [0.25, 1]);
+
     return (
-        <footer className="site-footer">
+        <footer ref={footerRef} className="site-footer">
             <div className="container">
                 <div className="site-footer__top">
-                    <p className="site-footer__mark">
+                    <m.p
+                        className="site-footer__mark"
+                        style={
+                            reducedMotion
+                                ? undefined
+                                : { y: markY, scale: markScale, opacity: markOpacity, transformOrigin: 'left bottom' }
+                        }
+                    >
                         Pixel <span className="serif">to</span> Postgres.
-                    </p>
-                    <Link to="/#contact" className="btn btn--primary">
-                        Start a project <Icon name="arrowRight" />
-                    </Link>
+                    </m.p>
+                    <Magnetic>
+                        <Link to="/#contact" className="btn btn--primary">
+                            Start a project <Icon name="arrowRight" />
+                        </Link>
+                    </Magnetic>
                 </div>
 
-                <div className="site-footer__grid">
-                    <div>
+                <m.div
+                    className="site-footer__grid"
+                    variants={gridVariants}
+                    initial="hidden"
+                    whileInView="show"
+                    viewport={VIEWPORT}
+                >
+                    <m.div variants={riseVariants}>
                         <p className="mini-title">Site</p>
                         <ul>
                             {SITE_LINKS.map((link) => (
@@ -35,8 +66,8 @@ export function Footer() {
                                 </li>
                             ))}
                         </ul>
-                    </div>
-                    <div>
+                    </m.div>
+                    <m.div variants={riseVariants}>
                         <p className="mini-title">Elsewhere</p>
                         <ul>
                             <li>
@@ -58,8 +89,8 @@ export function Footer() {
                                 <a href={`mailto:${PROFILE.email}`}>Email</a>
                             </li>
                         </ul>
-                    </div>
-                    <div>
+                    </m.div>
+                    <m.div variants={riseVariants}>
                         <p className="mini-title">Colophon</p>
                         <p className="site-footer__note">
                             Built by hand with React, TypeScript and Vite — no UI kit. Deployed to GitHub Pages by GitHub
@@ -68,15 +99,21 @@ export function Footer() {
                         <button type="button" className="link-button" onClick={openPalette}>
                             Press <kbd>{isMac() ? '⌘' : 'Ctrl'} K</kbd> to jump anywhere
                         </button>
-                    </div>
-                </div>
+                    </m.div>
+                </m.div>
 
-                <div className="site-footer__bottom">
+                <m.div
+                    className="site-footer__bottom"
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={VIEWPORT}
+                    transition={{ duration: 0.6, delay: 0.15, ease: EASE }}
+                >
                     <span>
                         © {new Date().getFullYear()} {PROFILE.name}
                     </span>
                     <span className="mono">UI · API · Data · Realtime · AI · Infra</span>
-                </div>
+                </m.div>
             </div>
         </footer>
     );

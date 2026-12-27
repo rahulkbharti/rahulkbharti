@@ -1,3 +1,4 @@
+import { AnimatePresence, m } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PROJECTS } from '../data/projects';
@@ -5,6 +6,7 @@ import { PROFILE } from '../data/profile';
 import { toggleTheme } from '../lib/theme';
 import { copyEmail, onOpenPalette } from '../lib/ui';
 import { Icon, type IconName } from './Icon';
+import { EASE, SPRING_SNAPPY } from '../lib/motion';
 
 type Group = 'Go to' | 'Projects' | 'Actions' | 'Elsewhere';
 
@@ -121,8 +123,6 @@ export function CommandPalette() {
         listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
     }, [active, results]);
 
-    if (!open) return null;
-
     const close = () => setOpen(false);
     const run = (command: Command | undefined) => {
         if (!command) return;
@@ -149,71 +149,86 @@ export function CommandPalette() {
     };
 
     return (
-        <div className="palette-backdrop" onMouseDown={close}>
-            <div
-                className="palette"
-                role="dialog"
-                aria-modal="true"
-                aria-label="Command palette"
-                onMouseDown={(event) => event.stopPropagation()}
-                onKeyDown={onKeyDown}
-            >
-                <div className="palette__input">
-                    <Icon name="search" />
-                    <input
-                        ref={inputRef}
-                        value={query}
-                        onChange={(event) => {
-                            setQuery(event.target.value);
-                            setActive(0);
-                        }}
-                        placeholder="Search pages, projects, actions…"
-                        role="combobox"
-                        aria-expanded="true"
-                        aria-controls="palette-list"
-                        aria-activedescendant={results[active] ? `cmd-${results[active].id}` : undefined}
-                        autoComplete="off"
-                        spellCheck={false}
-                    />
-                    <kbd>esc</kbd>
-                </div>
+        <AnimatePresence>
+            {open && (
+                <m.div
+                    className="palette-backdrop"
+                    onMouseDown={close}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.16, ease: EASE }}
+                >
+                    <m.div
+                        className="palette"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Command palette"
+                        onMouseDown={(event) => event.stopPropagation()}
+                        onKeyDown={onKeyDown}
+                        initial={{ opacity: 0, y: -12, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                        transition={SPRING_SNAPPY}
+                    >
+                        <div className="palette__input">
+                            <Icon name="search" />
+                            <input
+                                ref={inputRef}
+                                value={query}
+                                onChange={(event) => {
+                                    setQuery(event.target.value);
+                                    setActive(0);
+                                }}
+                                placeholder="Search pages, projects, actions…"
+                                role="combobox"
+                                aria-expanded="true"
+                                aria-controls="palette-list"
+                                aria-activedescendant={results[active] ? `cmd-${results[active].id}` : undefined}
+                                autoComplete="off"
+                                spellCheck={false}
+                            />
+                            <kbd>esc</kbd>
+                        </div>
 
-                <ul id="palette-list" className="palette__list" role="listbox" ref={listRef}>
-                    {results.length === 0 && <li className="palette__empty">No results for “{query}”.</li>}
-                    {results.map((command, index) => (
-                        <li key={command.id} role="presentation">
-                            {(index === 0 || results[index - 1].group !== command.group) && (
-                                <p className="palette__group">{command.group}</p>
-                            )}
-                            <div
-                                id={`cmd-${command.id}`}
-                                role="option"
-                                aria-selected={index === active}
-                                className="palette__item"
-                                onMouseMove={() => setActive(index)}
-                                onClick={() => run(command)}
-                            >
-                                <Icon name={command.icon} size={16} />
-                                <span className="palette__label">{command.label}</span>
-                                {command.hint && <span className="palette__hint">{command.hint}</span>}
-                                <Icon name="enter" size={14} className="palette__enter" />
-                            </div>
-                        </li>
-                    ))}
-                </ul>
+                        <ul id="palette-list" className="palette__list" role="listbox" ref={listRef}>
+                            {results.length === 0 && <li className="palette__empty">No results for “{query}”.</li>}
+                            {results.map((command, index) => (
+                                <li key={command.id} role="presentation">
+                                    {(index === 0 || results[index - 1].group !== command.group) && (
+                                        <p className="palette__group">{command.group}</p>
+                                    )}
+                                    <div
+                                        id={`cmd-${command.id}`}
+                                        role="option"
+                                        aria-selected={index === active}
+                                        className="palette__item"
+                                        onMouseMove={() => setActive(index)}
+                                        onClick={() => run(command)}
+                                    >
+                                        <Icon name={command.icon} size={16} />
+                                        <span className="palette__label">{command.label}</span>
+                                        {command.hint && <span className="palette__hint">{command.hint}</span>}
+                                        <Icon name="enter" size={14} className="palette__enter" />
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
 
-                <p className="palette__foot">
-                    <span>
-                        <kbd>↑</kbd> <kbd>↓</kbd> move
-                    </span>
-                    <span>
-                        <kbd>↵</kbd> open
-                    </span>
-                    <span>
-                        <kbd>esc</kbd> close
-                    </span>
-                </p>
-            </div>
-        </div>
+                        <p className="palette__foot">
+                            <span>
+                                <kbd>↑</kbd> <kbd>↓</kbd> move
+                            </span>
+                            <span>
+                                <kbd>↵</kbd> open
+                            </span>
+                            <span>
+                                <kbd>esc</kbd> close
+                            </span>
+                        </p>
+                    </m.div>
+                </m.div>
+            )}
+        </AnimatePresence>
     );
 }

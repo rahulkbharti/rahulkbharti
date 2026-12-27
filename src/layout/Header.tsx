@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, m, useScroll, useSpring } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { LogoMark } from '../components/Logo';
+import { EASE, SPRING_SNAPPY } from '../lib/motion';
 import { PROFILE } from '../data/profile';
 import { toggleTheme, useTheme } from '../lib/theme';
 import { isMac, openPalette } from '../lib/ui';
@@ -44,30 +46,17 @@ export function Header() {
     const theme = useTheme();
     const [menuOpen, setMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
-    const progressRef = useRef<HTMLDivElement>(null);
     const activeSection = useActiveSection(pathname === '/');
 
+    const { scrollYProgress } = useScroll();
+    const progressScale = useSpring(scrollYProgress, { stiffness: 220, damping: 32, restDelta: 0.001 });
+
     useEffect(() => {
-        let frame = 0;
-        const update = () => {
-            frame = 0;
-            const max = document.documentElement.scrollHeight - window.innerHeight;
-            const progress = max > 0 ? window.scrollY / max : 0;
-            progressRef.current?.style.setProperty('transform', `scaleX(${progress})`);
-            setScrolled(window.scrollY > 8);
-        };
-        const onScroll = () => {
-            if (!frame) frame = requestAnimationFrame(update);
-        };
+        const update = () => setScrolled(window.scrollY > 8);
         update();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll);
-        return () => {
-            cancelAnimationFrame(frame);
-            window.removeEventListener('scroll', onScroll);
-            window.removeEventListener('resize', onScroll);
-        };
-    }, [pathname]);
+        window.addEventListener('scroll', update, { passive: true });
+        return () => window.removeEventListener('scroll', update);
+    }, []);
 
     // Close the mobile menu whenever the route changes.
     const [menuPath, setMenuPath] = useState(pathname);
@@ -91,56 +80,123 @@ export function Header() {
                 </Link>
 
                 <nav className="site-nav" aria-label="Primary">
-                    {NAV.map((item) => (
-                        <Link key={item.id} to={item.to} className="site-nav__link" aria-current={isCurrent(item) ? 'true' : undefined}>
-                            {item.label}
-                        </Link>
-                    ))}
+                    {NAV.map((item) => {
+                        const current = isCurrent(item);
+                        return (
+                            <Link
+                                key={item.id}
+                                to={item.to}
+                                className="site-nav__link"
+                                aria-current={current ? 'true' : undefined}
+                            >
+                                {current && (
+                                    <m.span
+                                        layoutId="header-nav-pill"
+                                        className="site-nav__pill"
+                                        transition={SPRING_SNAPPY}
+                                        aria-hidden="true"
+                                    />
+                                )}
+                                <span className="site-nav__label">{item.label}</span>
+                            </Link>
+                        );
+                    })}
                 </nav>
 
                 <div className="site-header__actions">
-                    <button type="button" className="kbd-button" onClick={openPalette} aria-label="Open command palette">
+                    <m.button
+                        type="button"
+                        className="kbd-button"
+                        onClick={openPalette}
+                        aria-label="Open command palette"
+                        whileTap={{ scale: 0.96 }}
+                    >
                         <Icon name="search" size={16} />
                         <kbd>{isMac() ? '⌘' : 'Ctrl'} K</kbd>
-                    </button>
-                    <button
+                    </m.button>
+                    <m.button
                         type="button"
                         className="icon-button"
                         onClick={toggleTheme}
                         aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                        whileTap={{ scale: 0.9 }}
                     >
-                        <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
-                    </button>
+                        <AnimatePresence mode="wait" initial={false}>
+                            <m.span
+                                key={theme}
+                                style={{ display: 'inline-grid', placeItems: 'center' }}
+                                initial={{ opacity: 0, rotate: -45, scale: 0.7 }}
+                                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                                exit={{ opacity: 0, rotate: 45, scale: 0.7 }}
+                                transition={{ duration: 0.18, ease: EASE }}
+                            >
+                                <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+                            </m.span>
+                        </AnimatePresence>
+                    </m.button>
                     <Link to="/#contact" className="btn btn--primary btn--sm site-header__cta">
                         Let’s talk
                     </Link>
-                    <button
+                    <m.button
                         type="button"
                         className="icon-button site-header__menu"
                         onClick={() => setMenuOpen((open) => !open)}
                         aria-expanded={menuOpen}
                         aria-controls="mobile-nav"
                         aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                        whileTap={{ scale: 0.9 }}
                     >
-                        <Icon name={menuOpen ? 'close' : 'menu'} />
-                    </button>
+                        <AnimatePresence mode="wait" initial={false}>
+                            <m.span
+                                key={menuOpen ? 'close' : 'menu'}
+                                style={{ display: 'inline-grid', placeItems: 'center' }}
+                                initial={{ opacity: 0, rotate: -90, scale: 0.7 }}
+                                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                                exit={{ opacity: 0, rotate: 90, scale: 0.7 }}
+                                transition={{ duration: 0.18, ease: EASE }}
+                            >
+                                <Icon name={menuOpen ? 'close' : 'menu'} />
+                            </m.span>
+                        </AnimatePresence>
+                    </m.button>
                 </div>
             </div>
 
-            <nav id="mobile-nav" className="mobile-nav" aria-label="Mobile" hidden={!menuOpen}>
-                <div className="container">
-                    {[...NAV, { to: '/projects', id: 'projects', label: 'All projects' }, { to: '/#contact', id: 'contact', label: 'Contact' }].map(
-                        (item, index) => (
-                            <Link key={item.id} to={item.to} className="mobile-nav__link" onClick={() => setMenuOpen(false)}>
-                                <span className="mono">0{index + 1}</span>
-                                {item.label}
-                            </Link>
-                        ),
-                    )}
-                </div>
-            </nav>
+            <AnimatePresence initial={false}>
+                {menuOpen && (
+                    <m.nav
+                        id="mobile-nav"
+                        className="mobile-nav"
+                        aria-label="Mobile"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.28, ease: EASE }}
+                        style={{ overflow: 'hidden' }}
+                    >
+                        <div className="container">
+                            {[...NAV, { to: '/projects', id: 'projects', label: 'All projects' }, { to: '/#contact', id: 'contact', label: 'Contact' }].map(
+                                (item, index) => (
+                                    <m.div
+                                        key={item.id}
+                                        initial={{ opacity: 0, x: -12 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        exit={{ opacity: 0, x: -8 }}
+                                        transition={{ duration: 0.22, delay: index * 0.035, ease: EASE }}
+                                    >
+                                        <Link to={item.to} className="mobile-nav__link" onClick={() => setMenuOpen(false)}>
+                                            <span className="mono">0{index + 1}</span>
+                                            {item.label}
+                                        </Link>
+                                    </m.div>
+                                ),
+                            )}
+                        </div>
+                    </m.nav>
+                )}
+            </AnimatePresence>
 
-            <div className="scroll-progress" ref={progressRef} aria-hidden="true" />
+            <m.div className="scroll-progress" style={{ scaleX: progressScale }} aria-hidden="true" />
         </header>
     );
 }
