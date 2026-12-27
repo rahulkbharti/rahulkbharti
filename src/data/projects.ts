@@ -3,6 +3,43 @@ import type { LayerId } from './layers';
 
 export type ProjectKind = 'Full stack' | 'Backend' | 'Frontend' | 'Realtime' | 'AI / ML';
 
+export interface ProjectMetric {
+    value: string;
+    label: string;
+}
+
+export interface ProjectLiveLink {
+    label: string;
+    url: string;
+    note?: string;
+}
+
+export interface ProjectApp {
+    name: string;
+    users: string;
+    stack: string;
+    size?: string;
+    summary: string;
+}
+
+export interface ProjectModule {
+    title: string;
+    summary: string;
+}
+
+export interface ProjectChallenge {
+    title: string;
+    problem: string;
+    approach: string;
+    result: string;
+}
+
+export interface ProjectMilestone {
+    period: string;
+    phase: string;
+    highlights: string;
+}
+
 export interface Project {
     slug: string;
     title: string;
@@ -21,9 +58,124 @@ export interface Project {
     liveUrl?: string;
     /** The other half of a product (frontend <-> backend repo). */
     pairedWith?: string;
+    /** Optional deep-dive sections for flagship production systems. */
+    metrics?: ProjectMetric[];
+    liveLinks?: ProjectLiveLink[];
+    apps?: ProjectApp[];
+    modules?: ProjectModule[];
+    challenges?: ProjectChallenge[];
+    security?: string[];
+    devops?: string[];
+    timeline?: ProjectMilestone[];
 }
 
 export const PROJECTS: Project[] = [
+    {
+        slug: 'libspace',
+        title: 'libspace',
+        kind: 'Full stack',
+        layers: ['ui', 'api', 'data', 'realtime', 'infra'],
+        overview: 'Multi-tenant SaaS running private self-study libraries end to end: admissions, shifts, seats, QR attendance, fees, books, lockers, reports and five Indian languages.',
+        stack: [
+            'TypeScript',
+            'Node.js',
+            'Express 5',
+            'PostgreSQL',
+            'Prisma',
+            'Redis',
+            'MongoDB',
+            'React 19',
+            'Next.js',
+            'MUI 7',
+            'TanStack Query',
+            'Redux Toolkit',
+            'Razorpay',
+            'MSG91',
+            'AWS EC2 / S3',
+            'Azure Blob',
+            'Docker',
+            'GitHub Actions',
+        ],
+        problem:
+            'Private self-study libraries rent desks by time shift to students preparing for competitive exams, and most run on paper registers, spreadsheets and WhatsApp groups. Owners cannot see which seat is free in which shift, chase every fee by hand, lose money to fake payment screenshots, and have no reliable record of attendance, daily cash closing, or staff permissions.',
+        solution:
+            'A solo-built modular monolith serving six production applications from one TypeScript codebase and one PostgreSQL database with strict tenant isolation. Every library gets admissions with DPDP consent, live shift-based seat grids, offline-first QR attendance, cash/UPI/Razorpay fee collection, lending books, lockers, 13 plan-gated reports, automated WhatsApp/email reminders, and its own public website — all gated by versioned SaaS plans and bitmask staff RBAC.',
+        architecture: 'Owner, Student, Console & Next.js Sites -> Express 5 API (Auth, Plan Guard, RBAC) -> Modular Services -> PostgreSQL (53 tables) + Redis Cache & Locks -> MongoDB Logs + S3 / Azure Blob -> Razorpay, MSG91 & Web Push',
+        learnings:
+            'Running a live multi-tenant product teaches things tutorials skip: additive-only schema migrations, keeping older app builds working, single UTC/IST date maths, idempotent payment webhooks, distributed job locks under PM2 clusters, phone-first UX for owners at a busy desk, and launching paid plans without breaking existing customers.',
+        githubUrl: 'https://github.com/rahulkbharti/libspace-case-study',
+        liveUrl: 'https://www.libspace.in',
+        metrics: [
+            { value: '6 apps', label: 'API, owner, student, console, landing & library sites' },
+            { value: '1,483', label: 'Commits across the 6 production repositories' },
+            { value: '~152k', label: 'Lines of TypeScript & JS application source' },
+            { value: '53 / 81', label: 'PostgreSQL models & additive Prisma migrations' },
+            { value: '~383', label: 'REST API endpoints across modular services' },
+            { value: '8 jobs', label: 'Scheduled jobs & health snapshots with locks' },
+        ],
+        liveLinks: [
+            { label: 'Product website', url: 'https://www.libspace.in', note: 'Public · live API pricing' },
+            { label: 'Demo library site', url: 'https://library.libspace.in/LIB01', note: 'Public · demo library data' },
+            { label: 'Owner app (PWA)', url: 'https://erp.libspace.in', note: 'Sign-in required · demo on request' },
+            { label: 'Student app (PWA)', url: 'https://student.libspace.in', note: 'Sign-in required · demo on request' },
+        ],
+        apps: [
+            { name: 'LibSpace API', users: 'All apps & payment webhooks', stack: 'Node.js, Express 5, TypeScript, Prisma, Zod', size: '469 commits · ~48k LOC', summary: 'Modular REST monolith with layered session cache, bitmask RBAC, plan guards, distributed cron jobs, Razorpay webhooks, and observability.' },
+            { name: 'Owner App', users: 'Library owners & staff', stack: 'React 19, Vite 7, MUI 7, Redux Toolkit, TanStack Query', size: '671 commits · ~64k LOC', summary: 'Mobile-first PWA in 5 languages (EN, HI, BN, GU, MR) covering admissions, seats, lockers, offline-first attendance, finance, books, reports, and settings.' },
+            { name: 'Student App', users: 'Library members', stack: 'React 19, Vite 7, MUI 7, Capacitor 8, PWA', size: '141 commits · ~11k LOC', summary: 'Installable app for QR check-in/out, membership pass & ID QR, dues, online/UPI fee claims, leave requests, library notices, and MindSprint study breaks.' },
+            { name: 'Superadmin Console', users: 'Platform team', stack: 'React, MUI, TanStack Query, Recharts', size: '83 commits · ~14.5k LOC', summary: 'Mobile-ready console with 2FA TOTP platform staff roles, versioned plans, feature catalog, billing, voids audit trail, monitoring, and job history.' },
+            { name: 'Landing Site', users: 'Prospective library owners', stack: 'React 19, Vite 7, MUI 7', size: '69 commits · ~14k LOC', summary: 'Public marketing site at libspace.in reading live plan pricing from the API, with a Profit Calculator, comparison page, and multilingual SEO blogs.' },
+            { name: 'Library Websites', users: 'Each library’s visitors', stack: 'Next.js, MongoDB', size: '50 commits', summary: 'Multi-tenant public sites on subdomains or custom domains showing live seat availability, amenities, and direct admission requests into the owner app.' },
+        ],
+        modules: [
+            { title: 'Admissions & DPDP Consent', summary: 'Printed desk QR opens a public form with early duplicate checks, plan pricing, and DPDP consent (with guardian consent for minors). Owner approves with first payment or fee due.' },
+            { title: 'Students, Plans & Bulk Import', summary: 'Dated access periods for pauses, leave, part-payment renewals and exits; Excel bulk import (150 rows/batch); global student identity across multiple libraries; birthday highlights on profiles.' },
+            { title: 'Halls, Seats, Shifts & Lockers', summary: 'Live seat map per shift (including cross-midnight shifts), gender-restricted seats, an inside-now view, seat preferences, and rentable lockers with deposits and renewals.' },
+            { title: 'Offline-First Attendance', summary: 'QR check-in/out with optional geofencing and shift-aware grace windows. Desk taps update instantly into a local outbox that syncs in batches when connectivity returns.' },
+            { title: 'Fees, Invoices & Finance', summary: 'One shared payment service writes invoices, receipts, discounts, expenses, cash/UPI splits, and reasoned voids — never deleting financial records.' },
+            { title: 'Online Fee Payments', summary: 'Two direct-to-library options: UPI payment claims with owner UTR verification, and the library’s own Razorpay account with AES-256-GCM encrypted keys and settlement recovery job.' },
+            { title: 'Book Lending Library', summary: 'Catalog with barcode scan entry, copies, issue/return/renew, loan rules, daily fines billed as invoices, waivers, overdue reminders, and lost/found tracking.' },
+            { title: 'Dashboard & 13 Reports', summary: 'Owner dashboard with dues, seat occupancy and collections; 13 plan-gated reports across money, members, space and audit control with CSV/Excel export and automated daily/monthly summaries.' },
+            { title: 'Messaging & Announcements', summary: 'MSG91 WhatsApp templates (plus own WhatsApp Business connection), Resend/SMTP email, web push, in-app notices, and pinned library announcements with per-reader tracking.' },
+            { title: 'Staff RBAC & Cross-App Auth', summary: 'Bitmask permissions per module (read, write, delete, unmask phone numbers) plus wrong-app login detection guiding owners and students to the right app cleanly.' },
+        ],
+        challenges: [
+            { title: 'Dates that agree everywhere', problem: 'Near midnight, expiry dates, attendance days and cron runs drifted across server and browser time zones.', approach: 'Standardised every server process on UTC and routed all business day maths through one India-time (Asia/Kolkata) module.', result: 'Consistent attendance, billing, birthdays and reports regardless of deployment region.' },
+            { title: 'Payments that never apply twice', problem: 'Gateways retry webhooks, users pay in two tabs, and phones drop signal right after checkout.', approach: 'Raw-body HMAC-SHA256 verification, unique event idempotency keys inside transactions, manual-refund flags for duplicate live payments, and a reconciliation job.', result: 'Retried events stay harmless and confirmed payments never go missing.' },
+            { title: 'A front desk that never waits', problem: 'At shift change on patchy mobile data, each attendance tap used to block on a round trip.', approach: 'Optimistic local updates backed by a persistent outbox, batch sync endpoint, and multi-select bulk marking.', result: 'Instant desk check-ins that survive temporary drops in connectivity.' },
+            { title: 'Scheduled jobs on many processes', problem: 'PM2 runs one API process per CPU core; plain cron triggers duplicate reminders and billing runs.', approach: 'Centralised job bootstrap on one process backed by distributed Redis and PostgreSQL advisory locks, mirrored by console run-now triggers.', result: 'Exactly-once job execution across clustered processes and manual runs.' },
+            { title: 'Paid plans on a live product', problem: 'Adding plan-gated modules after live adoption risked locking existing libraries out overnight.', approach: 'Core modules stay on unless a plan disables them; new features default off; published plan versions lock entitlements.', result: 'Zero disruption for live libraries and clear Upgrade states for gated features.' },
+            { title: 'Fast auth with instant revoke', problem: 'Per-request DB session lookups added latency, and editing one role logged out unrelated staff.', approach: 'Layered cache (memory -> Redis -> PostgreSQL), negative caching, per-role permission versions, and server-side logout revocation.', result: 'Most requests authorise from memory while revoking deactivated staff immediately.' },
+            { title: 'One Owner App UI kit', problem: 'Rapid feature growth left duplicated card, badge, list, dialog and empty-state patterns across modules.', approach: 'Consolidated onto shared @/shared/ui primitives, theme tokens, ESLint alpha()/raw-hex guardrails, and a mobile-first DESIGN_SYSTEM.md.', result: 'Consistent light/dark mobile UX and ~600 fewer duplicated lines.' },
+            { title: 'Cloud-agnostic file storage', problem: 'Switching storage providers risked rewriting upload and signed-URL flows across controllers.', approach: 'Unified storage interface backed by S3-compatible and Azure Blob adapters with separate public and private buckets.', result: 'Moving between clouds is a configuration change instead of a code rewrite.' },
+        ],
+        security: [
+            'HttpOnly cookie access/refresh tokens with rotation and cross-app wrong-login redirect (no enumeration)',
+            'Google OAuth authorization-code flow keeping client secrets strictly server-side',
+            'Bitmask RBAC permissions (read, write, delete, unmask phone numbers) with instant revocation',
+            'Separate platform staff roles with invitations, TOTP 2FA, and immutable audit logs',
+            'AES-256-GCM encryption for tenant Razorpay keys and WhatsApp credentials; bcrypt password hashes',
+            'Private bucket + short-lived signed URLs for ID proofs; Redis rate limits & dual-OTP email change',
+            'DPDP Act 2023 consent (including guardian consent for minors) stored on admission',
+        ],
+        devops: [
+            'GitHub Actions CI/CD to AWS EC2 with zero-downtime PM2 cluster reloads on push to main',
+            'Front ends deployed independently on Vercel with visible version & git commit stamps',
+            'Additive-only Prisma migrations and deprecated-before-removed endpoint compatibility',
+            'MongoDB request logs, error logs and 5-minute system-health snapshots kept out of PostgreSQL',
+            '11 scripted flow tests against a dedicated test DB covering money, billing, RBAC and time zones',
+            'Automated i18n key-parity check across EN, HI, BN, GU and MR plus multi-stage Docker build',
+        ],
+        timeline: [
+            { period: 'Dec 2026', phase: 'Polish & flows', highlights: 'Lockers with deposits & renewals, cross-app wrong-login redirect, birthday profile highlights, hardened bulk import & dashboard alignment.' },
+            { period: 'Nov 2026', phase: 'Payments & reports', highlights: 'MSG91 WhatsApp reminders, UPI claims & direct Razorpay collection, 13-report centre with summaries, 5 languages, DPDP consent, offline attendance sync.' },
+            { period: 'Oct 2026', phase: 'SaaS billing & security', highlights: 'Versioned plans & feature catalog, Razorpay autopay & payment links, cookie rotation, TOTP 2FA platform staff, loan rules, shared Owner UI kit.' },
+            { period: 'Jul — Sep 2026', phase: 'Growth', highlights: 'Geofenced & cross-midnight attendance, part payments & dues, bulk import, onboarding, announcements, voids with reasons, Next.js library websites.' },
+            { period: 'Apr — Jun 2026', phase: 'Hardening', highlights: 'UTC/IST date standardisation, S3/Azure storage interface, secure Google sign-in, WhatsApp Business setup, landing site, global student identity.' },
+            { period: 'Feb — Mar 2026', phase: 'Platform', highlights: 'CI/CD deploys, backups, superadmin console, expenses, gender-restricted seats, private document vault, multi-tenancy foundations.' },
+            { period: 'Dec 2025 — Jan 2026', phase: 'Foundation', highlights: 'First commit on 24 Dec 2025: auth, roles, staff, students, invoices, plans, QR attendance, email reminders, and Student App launched 26 Jan.' },
+        ],
+    },
     {
         slug: 'nexus-core-backend',
         title: 'nexus-core-backend',
@@ -230,6 +382,13 @@ export interface Product {
 
 /** The flagship work, presented as whole products rather than single repos. */
 export const PRODUCTS: Product[] = [
+    {
+        name: 'LibSpace',
+        tagline: 'Live multi-tenant SaaS for study libraries',
+        summary:
+            'Solo-built production platform running private self-study libraries end to end — admissions with DPDP consent, shift-based seat grids, offline-first QR attendance, direct UPI & Razorpay payments, books, lockers, 13 reports, and 5 Indian languages across 6 deployed apps.',
+        slugs: ['libspace'],
+    },
     {
         name: 'NexusCore',
         tagline: 'Multi-tenant library ERP',

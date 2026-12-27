@@ -12,9 +12,63 @@ import { EASE, VIEWPORT, popVariants, staggerVariants } from '../../lib/motion';
 import { useMediaQuery } from '../../lib/ui';
 
 const repoLabel = (project: Project, total: number) => {
+    if (project.githubUrl?.endsWith('-case-study')) return 'Case study repo';
     if (total === 1) return 'Source';
     return project.kind === 'Frontend' ? 'Frontend repo' : 'Backend repo';
 };
+
+const hostOf = (url?: string) => {
+    if (!url) return 'libspace.in';
+    try {
+        return new URL(url).host + new URL(url).pathname.replace(/\/$/, '');
+    } catch {
+        return url;
+    }
+};
+
+function ProductSnapshot({ product, project }: { product: Product; project: Project }) {
+    return (
+        <div className="browser browser--snapshot" aria-label={`${product.name} system overview`}>
+            <div className="browser__bar">
+                <span className="window-dots" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                </span>
+                <span className="browser__url">{hostOf(project.liveUrl)}</span>
+            </div>
+            <div className="snapshot">
+                <div className="snapshot__head">
+                    <span className="snapshot__badge mono">
+                        <span className="pulse" aria-hidden="true" />
+                        Production · Live
+                    </span>
+                    <span className="snapshot__title">{product.name}</span>
+                    <span className="snapshot__sub">Solo-built ecosystem · Dec 2025 – Present</span>
+                </div>
+                {project.metrics && (
+                    <dl className="snapshot__metrics">
+                        {project.metrics.slice(0, 6).map((metric) => (
+                            <div key={metric.label}>
+                                <dt>{metric.label}</dt>
+                                <dd className="mono">{metric.value}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                )}
+                {project.apps && (
+                    <ul className="snapshot__apps" aria-label="Applications in the ecosystem">
+                        {project.apps.map((app) => (
+                            <li key={app.name} className="mono">
+                                {app.name}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+        </div>
+    );
+}
 
 const bodyVariants = staggerVariants(0.08, 0.08);
 const chipListVariants = staggerVariants(0.035, 0.06);
@@ -63,7 +117,11 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
             >
                 <ClipReveal>
                     <TiltCard intensity={4.5} glowColor={glowColor} className="product__tilt">
-                        <BrowserFrame images={images} alt={product.name} url={primary.liveUrl} />
+                        {images.length > 0 ? (
+                            <BrowserFrame images={images} alt={product.name} url={primary.liveUrl} />
+                        ) : (
+                            <ProductSnapshot product={product} project={primary} />
+                        )}
                     </TiltCard>
                 </ClipReveal>
             </m.div>

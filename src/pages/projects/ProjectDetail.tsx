@@ -56,11 +56,28 @@ export default function ProjectDetail() {
                     )}
                     {project.githubUrl && (
                         <a href={project.githubUrl} target="_blank" rel="noreferrer" className="btn">
-                            <Icon name="github" /> Source
+                            <Icon name="github" /> {project.githubUrl.endsWith('-case-study') ? 'Case study repo' : 'Source'}
                         </a>
                     )}
                 </m.div>
             </m.header>
+
+            {project.metrics && project.metrics.length > 0 && (
+                <m.dl
+                    className="case-metrics"
+                    variants={staggerVariants(0.05)}
+                    initial="hidden"
+                    whileInView="show"
+                    viewport={VIEWPORT}
+                >
+                    {project.metrics.map((metric) => (
+                        <m.div key={metric.label} className="case-metrics__item" variants={riseVariants}>
+                            <dt>{metric.label}</dt>
+                            <dd className="mono">{metric.value}</dd>
+                        </m.div>
+                    ))}
+                </m.dl>
+            )}
 
             {project.images && project.images.length > 0 && (
                 <ClipReveal className="case__gallery" delay={0.12}>
@@ -86,6 +103,22 @@ export default function ProjectDetail() {
                             ))}
                         </ul>
                     </Reveal>
+                    {project.liveLinks && project.liveLinks.length > 0 && (
+                        <Reveal y={16} delay={0.1}>
+                            <p className="mini-title">Live ecosystem</p>
+                            <ul className="case-links">
+                                {project.liveLinks.map((link) => (
+                                    <li key={link.url}>
+                                        <a href={link.url} target="_blank" rel="noreferrer" className="paired">
+                                            <span>{link.label}</span>
+                                            <span>{link.note ?? link.url}</span>
+                                            <Icon name="arrowUpRight" size={16} />
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Reveal>
+                    )}
                     {paired && (
                         <Reveal y={16} delay={0.12}>
                             <p className="mini-title">The other half</p>
@@ -136,6 +169,152 @@ export default function ProjectDetail() {
                             <p>{project.learnings}</p>
                         </section>
                     </Reveal>
+
+                    {project.apps && project.apps.length > 0 && (
+                        <section className="case-block">
+                            <Reveal y={14}>
+                                <h2>The applications</h2>
+                            </Reveal>
+                            <m.div
+                                className="case-cards"
+                                variants={staggerVariants(0.05)}
+                                initial="hidden"
+                                whileInView="show"
+                                viewport={VIEWPORT}
+                            >
+                                {project.apps.map((app) => (
+                                    <m.article key={app.name} className="case-card" variants={riseVariants}>
+                                        <div className="case-card__head">
+                                            <h3>{app.name}</h3>
+                                            {app.size && <span className="mono case-card__meta">{app.size}</span>}
+                                        </div>
+                                        <p className="case-card__sub">{app.users}</p>
+                                        <p>{app.summary}</p>
+                                        <p className="mono case-card__stack">{app.stack}</p>
+                                    </m.article>
+                                ))}
+                            </m.div>
+                        </section>
+                    )}
+
+                    {project.modules && project.modules.length > 0 && (
+                        <section className="case-block">
+                            <Reveal y={14}>
+                                <h2>Core modules</h2>
+                            </Reveal>
+                            <m.ol
+                                className="case-modules"
+                                variants={staggerVariants(0.04)}
+                                initial="hidden"
+                                whileInView="show"
+                                viewport={VIEWPORT}
+                            >
+                                {project.modules.map((mod, i) => (
+                                    <m.li key={mod.title} className="case-module" variants={riseVariants}>
+                                        <span className="mono case-module__num">{String(i + 1).padStart(2, '0')}</span>
+                                        <div>
+                                            <h3>{mod.title}</h3>
+                                            <p>{mod.summary}</p>
+                                        </div>
+                                    </m.li>
+                                ))}
+                            </m.ol>
+                        </section>
+                    )}
+
+                    {project.challenges && project.challenges.length > 0 && (
+                        <section className="case-block">
+                            <Reveal y={14}>
+                                <h2>Engineering challenges</h2>
+                            </Reveal>
+                            <m.div
+                                className="case-challenges"
+                                variants={staggerVariants(0.05)}
+                                initial="hidden"
+                                whileInView="show"
+                                viewport={VIEWPORT}
+                            >
+                                {project.challenges.map((item, i) => (
+                                    <m.article key={item.title} className="case-challenge" variants={riseVariants}>
+                                        <div className="case-challenge__head">
+                                            <span className="mono">{String(i + 1).padStart(2, '0')}</span>
+                                            <h3>{item.title}</h3>
+                                        </div>
+                                        <dl className="case-challenge__grid">
+                                            <div>
+                                                <dt>Problem</dt>
+                                                <dd>{item.problem}</dd>
+                                            </div>
+                                            <div>
+                                                <dt>Approach</dt>
+                                                <dd>{item.approach}</dd>
+                                            </div>
+                                            <div>
+                                                <dt>Result</dt>
+                                                <dd>{item.result}</dd>
+                                            </div>
+                                        </dl>
+                                    </m.article>
+                                ))}
+                            </m.div>
+                        </section>
+                    )}
+
+                    {(project.security?.length || project.devops?.length) ? (
+                        <section className="case-block">
+                            <div className="case-two-col">
+                                {project.security && project.security.length > 0 && (
+                                    <Reveal y={14}>
+                                        <div className="case-panel">
+                                            <h2>Security &amp; privacy</h2>
+                                            <ul className="case-checklist">
+                                                {project.security.map((point) => (
+                                                    <li key={point}>{point}</li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    </Reveal>
+                                )}
+                                {project.devops && project.devops.length > 0 && (
+                                    <Reveal y={14} delay={0.05}>
+                                        <div className="case-panel">
+                                            <h2>DevOps &amp; reliability</h2>
+                                            <ul className="case-checklist">
+                                                {project.devops.map((point) => (
+                                                    <li key={point}>{point}</li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    </Reveal>
+                                )}
+                            </div>
+                        </section>
+                    ) : null}
+
+                    {project.timeline && project.timeline.length > 0 && (
+                        <section className="case-block">
+                            <Reveal y={14}>
+                                <h2>Timeline</h2>
+                            </Reveal>
+                            <m.ol
+                                className="case-timeline"
+                                variants={staggerVariants(0.05)}
+                                initial="hidden"
+                                whileInView="show"
+                                viewport={VIEWPORT}
+                            >
+                                {project.timeline.map((milestone) => (
+                                    <m.li key={milestone.period} className="case-timeline__row" variants={riseVariants}>
+                                        <span className="mono case-timeline__period">{milestone.period}</span>
+                                        <div>
+                                            <h3>{milestone.phase}</h3>
+                                            <p>{milestone.highlights}</p>
+                                        </div>
+                                    </m.li>
+                                ))}
+                            </m.ol>
+                        </section>
+                    )}
                 </div>
             </div>
 
