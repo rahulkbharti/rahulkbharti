@@ -12,6 +12,15 @@ export interface Post {
 
 export const POSTS: Post[] = [
     {
+        slug: 'building-libspace-solo',
+        title: 'LibSpace: building a multi-tenant SaaS for Indian study libraries, solo',
+        date: '2026-12-27',
+        readMinutes: 7,
+        tags: ['LibSpace', 'Multi-tenancy', 'SaaS', 'Architecture'],
+        excerpt:
+            'How a single TypeScript codebase grew into six production apps, 53 PostgreSQL models, ~383 endpoints, and offline-first workflows for real study libraries.',
+    },
+    {
         slug: 'neural-network-backpropagation',
         title: 'Understanding backpropagation: a mathematical perspective',
         date: '2025-10-15',

@@ -1154,6 +1154,15 @@ a.release__org:hover {
   align-items: start;
 }
 
+.writing__posts {
+  display: grid;
+  gap: 20px;
+}
+
+.post-card--text {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .post-card-tilt {
   border-radius: var(--radius-lg);
 }

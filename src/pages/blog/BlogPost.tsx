@@ -9,9 +9,11 @@ import { PROFILE } from '../../data/profile';
 import { useTitle } from '../../lib/ui';
 import NotFound from '../NotFound';
 import Backpropagation from './posts/Backpropagation';
+import LibSpacePost from './posts/LibSpace';
 import '../pages.css';
 
 const BODIES: Record<string, ComponentType> = {
+    'building-libspace-solo': LibSpacePost,
     'neural-network-backpropagation': Backpropagation,
 };
 
