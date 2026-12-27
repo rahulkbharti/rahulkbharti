@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore, type CSSProperties } from 'react';
 import type { LayerId } from '../data/layers';
 import { PROFILE } from '../data/profile';
+import { setPageMeta, type PageMetaOptions } from './seo';
 
 /** Sets --c to a layer's colour; components read it for dots, bars and accents. */
 export const layerVar = (id: LayerId) => ({ '--c': `var(--l-${id})` }) as CSSProperties;
@@ -32,12 +33,16 @@ export async function copyEmail() {
 
 export const isMac = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
 
-const BASE_TITLE = `${PROFILE.name} — ${PROFILE.role}`;
+export function useTitle(title?: string, meta?: Omit<PageMetaOptions, 'title'>) {
+    const description = meta?.description;
+    const path = meta?.path;
+    const type = meta?.type;
+    const image = meta?.image;
+    const robots = meta?.robots;
 
-export function useTitle(title?: string) {
     useEffect(() => {
-        document.title = title ? `${title} · ${PROFILE.name}` : BASE_TITLE;
-    }, [title]);
+        setPageMeta({ title, description, path, type, image, robots });
+    }, [title, description, path, type, image, robots]);
 }
 
 /** Live result of a CSS media query. */

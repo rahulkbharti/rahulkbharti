@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rahulkbharti.github.io/rahulkbharti/sitemap.xml

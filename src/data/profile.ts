@@ -1,6 +1,6 @@
 export const PROFILE = {
     name: 'Rahul Bharti',
-    role: 'Full Stack Developer',
+    role: 'Software Developer',
     company: 'Nexteir Technologies',
     email: 'rahul.kbharti2002@gmail.com',
     github: 'https://github.com/rahulkbharti',

@@ -7,7 +7,11 @@ import { useTitle } from '../../lib/ui';
 import '../pages.css';
 
 export default function BlogList() {
-    useTitle('Writing');
+    useTitle('Writing', {
+        path: '/blog',
+        description:
+            'Long-form engineering notes and tutorials by Rahul Bharti on backend architecture, multi-tenancy, video pipelines, and machine learning.',
+    });
     const posts = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
 
     return (

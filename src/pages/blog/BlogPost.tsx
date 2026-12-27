@@ -19,7 +19,13 @@ export default function BlogPost() {
     const { slug = '' } = useParams();
     const post = POSTS.find((item) => item.slug === slug);
     const Body = BODIES[slug];
-    useTitle(post?.title ?? 'Not found');
+    useTitle(post?.title ?? 'Not found', {
+        path: post ? `/blog/${post.slug}` : `/blog/${slug}`,
+        description: post?.excerpt,
+        type: post ? 'article' : 'website',
+        image: post?.cover,
+        robots: post ? 'index, follow' : 'noindex, follow',
+    });
 
     if (!post || !Body) return <NotFound />;
 

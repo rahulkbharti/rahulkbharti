@@ -13,7 +13,10 @@ const isLayer = (value: string | null): value is LayerId => LAYERS.some((layer) 
 const headVariants = staggerVariants(0.07);
 
 export default function ProjectsPage() {
-    useTitle('Projects');
+    useTitle('Projects', {
+        path: '/projects',
+        description: `All ${PROJECTS.length} full-stack, backend, realtime video, and AI projects by Rahul Bharti — mapped across UI, API, Data, Realtime, AI, and Infra.`,
+    });
     const [params, setParams] = useSearchParams();
     const raw = params.get('layer');
     const filter = isLayer(raw) ? raw : null;

@@ -29,7 +29,11 @@ const PRINCIPLES = [
 const listStagger = staggerVariants(0.06);
 
 export default function About() {
-    useTitle('About');
+    useTitle('About', {
+        path: '/about',
+        description:
+            'About Rahul Bharti — Software Developer at Nexteir Technologies, founder of LibSpace multi-tenant ERP, and builder of realtime and AI products.',
+    });
 
     return (
         <div className="container page about">

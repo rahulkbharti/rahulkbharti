@@ -13,7 +13,7 @@ import { Writing } from './Writing';
 import './home.css';
 
 export default function Home() {
-    useTitle();
+    useTitle(undefined, { path: '/' });
     const [layer, setLayer] = useState<LayerId>('ui');
 
     // Clicking a plate in the hero opens that layer in the stack explorer.

@@ -13,7 +13,13 @@ import '../pages.css';
 export default function ProjectDetail() {
     const { slug = '' } = useParams();
     const project = getProject(slug);
-    useTitle(project?.title ?? 'Not found');
+    useTitle(project?.title ?? 'Not found', {
+        path: project ? `/projects/${project.slug}` : `/projects/${slug}`,
+        description: project?.overview,
+        type: project ? 'article' : 'website',
+        image: project?.images?.[0],
+        robots: project ? 'index, follow' : 'noindex, follow',
+    });
 
     if (!project) return <NotFound />;
 

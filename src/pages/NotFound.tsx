@@ -11,8 +11,8 @@ const lineVariants = {
 };
 
 export default function NotFound() {
-    useTitle('Not found');
     const { pathname } = useLocation();
+    useTitle('Not found', { path: pathname, robots: 'noindex, follow' });
 
     return (
         <m.div className="container page not-found" variants={staggerVariants(0.08)} initial="hidden" animate="show">
